@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.13](https://github.com/JINGBANZ/jarvis/compare/v0.1.12...v0.1.13) (2026-08-28)
+
+
+### Bug Fixes
+
+* **diagnostics:** account for Codex one-shot exec token usage ([#193](https://github.com/JINGBANZ/jarvis/issues/193)) ([be98777](https://github.com/JINGBANZ/jarvis/commit/be98777d4271c641f55333ad57ddfbd0ace87b5f))
+
 ## [0.1.12](https://github.com/JINGBANZ/jarvis/compare/v0.1.11...v0.1.12) (2026-08-24)
 
 

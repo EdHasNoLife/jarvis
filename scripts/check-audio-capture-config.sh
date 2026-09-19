@@ -74,14 +74,21 @@ if ! /usr/bin/grep -Fq 'func removeGeneratedAudio() throws' "$benchmark_fixtures
     exit 1
 fi
 
-usage_description=""
-if ! usage_description="$(/usr/libexec/PlistBuddy -c 'Print :NSAudioCaptureUsageDescription' Resources/Info.plist 2>/dev/null)"; then
-    echo "Resources/Info.plist must describe system-audio capture for Core Audio process taps." >&2
-    exit 1
-fi
-if [ -z "$usage_description" ]; then
-    echo "Resources/Info.plist must describe system-audio capture for Core Audio process taps." >&2
-    exit 1
+# PlistBuddy ships only with macOS. Off-Darwin its absence would fail this assertion with the wrong
+# cause — a missing tool reported as a missing usage description — so name the gap instead and let
+# the portable source greps above still run. macOS behavior is unchanged.
+if [ "$(uname -s)" = "Darwin" ]; then
+    usage_description=""
+    if ! usage_description="$(/usr/libexec/PlistBuddy -c 'Print :NSAudioCaptureUsageDescription' Resources/Info.plist 2>/dev/null)"; then
+        echo "Resources/Info.plist must describe system-audio capture for Core Audio process taps." >&2
+        exit 1
+    fi
+    if [ -z "$usage_description" ]; then
+        echo "Resources/Info.plist must describe system-audio capture for Core Audio process taps." >&2
+        exit 1
+    fi
+else
+    echo "Audio capture guard: skipped the Info.plist assertion — requires macOS." >&2
 fi
 
 echo "Audio capture configuration guard passed."

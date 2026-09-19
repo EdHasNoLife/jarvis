@@ -2,11 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-./scripts/check-ghost-mode.sh
-./scripts/check-coaching-kernel.sh
-./scripts/check-audio-capture-config.sh
-./scripts/check-app-identities.sh
-./scripts/check-release-config.sh
+./scripts/run-checks.sh
+# Exercises the web-session hook, which re-enters run-checks.sh; kept out of run-checks.sh itself so
+# that re-entry stays one level deep instead of recursing.
+./scripts/check-session-start-hook.sh
 
 # On a Command-Line-Tools-only machine, swift-testing ships with the CLT but isn't on the default
 # search path, so we point swift at it explicitly. With full Xcode active (e.g. CI runners) it's

@@ -2024,3 +2024,26 @@
   [#206](https://github.com/JINGBANZ/jarvis/issues/206).
 - **Detail:** [lean-coaching-core.md → Phase 4 Implementation Contract](./lean-coaching-core.md#phase-4-implementation-contract--openai-provider-extraction),
   `Package.swift`, `Sources/JarvisBrainProviders/`.
+
+### 2026-09-19 — A toolchain-less session states its boundary instead of discovering it
+
+- **Chose:** Commit a `SessionStart` hook (`.claude/hooks/session-start.sh`, registered in
+  `.claude/settings.json`) that runs `scripts/run-checks.sh` and tells a session without a Swift
+  toolchain that the Gate is unavailable and that no Swift change may be reported as verified from
+  there. It branches on the toolchain, not on the remote environment. The guard list moves out of
+  `run-tests.sh` into `scripts/run-checks.sh` so the hook and the Gate share one list, and the two
+  `Info.plist` assertions skip off-Darwin instead of failing.
+- **Why:** Jarvis builds only on macOS, and a Claude Code web container is Linux behind an egress
+  gateway that denies `download.swift.org`, so the toolchain can be neither present nor installed.
+  The risk is the silence around that, not the absence itself: `AGENTS.md` requires the Gate's
+  output as evidence, and a session unable to produce it will otherwise edit Swift and claim
+  success. Keeping the setup in the repository rather than in the shared cloud environment also
+  keeps one project's setup out of every other project's sessions.
+- **Rejected:** (a) Widening the environment's network policy and porting the Foundation-only
+  targets to Linux Swift — the `canImport(FoundationNetworking)` and `Glibc` guards already in the
+  tree make it look close, but it buys a second supported platform, and the CI to keep it honest,
+  for a build no user ever runs. (b) An environment-level setup script — it applies to every
+  repository sharing that environment, which is the coupling this avoids. (c) Leaving the limit
+  undocumented and trusting each session to notice it.
+- **Detail:** [build-and-run.md → Sessions without the macOS toolchain](./build-and-run.md#sessions-without-the-macos-toolchain),
+  `.claude/hooks/session-start.sh`, `scripts/run-checks.sh`, `scripts/check-session-start-hook.sh`.

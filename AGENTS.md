@@ -124,6 +124,9 @@ Foundation-only logic in `JarvisCore`; keep AppKit, audio, capture, and other OS
 
 - Command Line Tools are sufficient; no Xcode project exists. The committed AEC archive is arm64-only.
 - Launch the signed app through `./scripts/build-app.sh --run` / `open`, never the bare executable.
+- A session without the Swift toolchain (a Claude Code web container) cannot run the **Gate**;
+  `.claude/hooks/session-start.sh` says so at startup, and `./scripts/run-checks.sh` is the partial
+  gate that does run there.
 
 ## Agent skills
 

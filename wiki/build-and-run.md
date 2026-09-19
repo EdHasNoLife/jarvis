@@ -174,6 +174,30 @@ omits the item rather than offering an action that a self-signed build could nev
   monochrome tile while stopped and a lit Listening Lens in every other state: amber while starting or
   reconnecting, violet once ready, red when a Start is blocked by a requirement needing attention.
 
+## Sessions without the macOS toolchain
+
+Jarvis builds only on macOS, so a Claude Code web session — a Linux container whose egress gateway
+denies `download.swift.org` along with every other non-GitHub host — can neither run the Gate nor
+install a toolchain to fix that. The hazard is not the missing compiler. It is a session that edits
+Swift, has no way to produce the evidence [AGENTS.md](../AGENTS.md) demands, and reports the change
+as done anyway.
+
+`.claude/hooks/session-start.sh` closes that gap by stating the boundary before any work starts. It
+probes for the toolchain rather than for the remote environment, so it stays silent on a developer's
+Mac and remains correct if a container ever ships Swift. When Swift is absent it names the
+unavailable commands, rules out any completion claim over unverified Swift, and points at the gate
+that does run.
+
+That gate is `scripts/run-checks.sh` — the source-invariant guards, extracted from `run-tests.sh` so
+the hook runs the same list instead of a copy that drifts. They are shell and source greps, so only
+their `Info.plist` assertions need macOS; those skip off-Darwin rather than reporting a missing
+`PlistBuddy` as a tampered bundle identity, a false failure that would teach an agent to discount
+the guard. `scripts/check-session-start-hook.sh` holds the hook to both branches on every machine,
+so the macOS CI runner proves the notice a Linux session will see.
+
+What that leaves: the wiki, code review, planning, and issue triage finish in a web session;
+anything Swift is built and tested on a Mac before it counts as done.
+
 ## The live activity viewer
 
 Settings → **Activity** opens an **in-app `WKWebView`** into which `ActivityLog` pushes the typed,

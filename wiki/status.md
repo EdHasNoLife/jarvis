@@ -267,6 +267,7 @@ Tested `JarvisCore` + `JarvisBrainProviders` + `JarvisEvaluation` + `JarvisOverl
 - `AGENTS.md` + `.github/workflows/sync-shared-rules.yml` — project-specific agent guidance with a
   machine-managed shared-rules block that syncs weekly from `JINGBANZ/rules`; `CLAUDE.md` imports the
   same canonical file.
+- `.claude/hooks/session-start.sh` + `.claude/settings.json` + `scripts/run-checks.sh` + `scripts/check-session-start-hook.sh` — the toolchain-less session boundary: the extracted source-invariant guard list, a `SessionStart` hook that runs it and, on a host without Swift, states that the Gate cannot run and that no Swift change may be reported as verified from there, and the guard holding that hook to both of its branches on every machine ([build-and-run.md → Sessions without the macOS toolchain](./build-and-run.md#sessions-without-the-macos-toolchain)).
 
 ## Not yet built
 
